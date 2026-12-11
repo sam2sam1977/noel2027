@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: carte-voeux-2027
+    runtime: node
+    plan: starter            # le plan free s'endort après 15 min sans visite : 30-50 s d'attente au réveil
+    region: frankfurt
+    buildCommand: npm install
+    startCommand: node server.js
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
+      - key: BREVO_API_KEY
+        sync: false          # à saisir dans le dashboard Render
+      - key: SENDER_EMAIL
+        sync: false          # ex. cartes@habitatpresto.com (vérifié dans Brevo)
+      - key: ACCESS_CODE
+        sync: false          # ex. voeux2027-hp : à mettre dans le lien de la NL (?code=...)
+      - key: MAX_RECIPIENTS
+        value: "200"
+      - key: MAX_SENDS_PER_HOUR
+        value: "5"
