@@ -1,5 +1,8 @@
 // Carte de vœux 2027 — page statique + relais d'envoi via l'API Brevo.
 import express from 'express';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const {
   BREVO_API_KEY,
@@ -23,7 +26,16 @@ app.use((req, res, next) => {
   res.set('Referrer-Policy', 'strict-origin-when-cross-origin');
   next();
 });
-app.use(express.static('public', { maxAge: '1h' }));
+// Trouve la page où qu'elle soit : public/index.html ou index.html à la racine du repo
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const PAGE = [path.join(HERE, 'public', 'index.html'), path.join(HERE, 'index.html')].find((p) => fs.existsSync(p));
+if (!PAGE) console.error('index.html introuvable : ajoutez public/index.html au repo');
+else console.log('Page servie depuis', PAGE);
+app.get(['/', '/index.html'], (req, res) => {
+  if (!PAGE) return res.status(500).send('index.html introuvable : ajoutez public/index.html au repo.');
+  res.set('Cache-Control', 'public, max-age=3600');
+  res.sendFile(PAGE);
+});
 
 // Limite simple en mémoire : PER_HOUR envois par IP et par heure.
 const hits = new Map();
