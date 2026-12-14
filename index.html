@@ -4,178 +4,154 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Carte de vœux 2027 artisans</title>
-<meta name="claude:search" content="Générateur de carte de vœux 2027 pour artisans du bâtiment. L'artisan saisit le nom de son entreprise, ajoute son logo, choisit un des six visuels et un message, puis télécharge la carte en PNG et l'envoie à ses clients par mail. Mise en page rouge brique et jaune mètre, aperçu en direct. Un outil d'e-mailing de vœux, à la façon d'un éditeur de cartes en ligne.">
+<meta name="claude:search" content="Assistant de carte de vœux 2027 pour artisans du bâtiment, proposé par Habitatpresto. L'artisan se présente en une phrase, à l'écrit ou à la voix ; l'assistant remplit la carte et rédige le message, l'artisan fait glisser les visuels comme des stories et ajuste en discutant. Il laisse son email puis partage la carte par WhatsApp, SMS ou mail. Interface de chat à côté d'un carrousel de cartes.">
+<meta name="robots" content="noindex, nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;800&family=Archivo+Black&family=Caveat:wght@600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;800&family=Archivo+Black&display=swap" rel="stylesheet">
 <style>
-/* VOICE: chaleureux, artisan, direct — un outil qui se prend en main en 3 minutes
-   IDEA: l'établi de l'artisan : la carte posée à gauche, les réglages rangés à droite
-   PICTURE: la carte elle-même, grande, mise à jour à chaque frappe
-   COLOUR and TYPE: rouge brique dominant, blanc, jaune mètre-ruban en accent ; Archivo / Archivo Black
-   LAYOUT: bandeau titre brique, puis aperçu + étapes en deux colonnes, empilées sous 860px */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15130f);--ink:light-dark(#1b1a17,#f3efe8);--soft:light-dark(#6b655c,#a8a197);--line:light-dark(#e6e1d9,#2e2a24);--field:light-dark(#ffffff,#1e1b16);--brick:#b8321f;--brickd:light-dark(#9b2a1a,#d9553f);--yel:#f2c230}
+/* VOICE: un assistant qui fait le travail à la place de l'artisan ; phrases courtes, tutoiement des gestes, vouvoiement des mots
+   IDEA: une story Instagram + une conversation : la carte à gauche se construit pendant qu'on parle à droite
+   PICTURE: la carte en grand dans un carrousel qui se fait glisser, sur fond brique
+   COLOUR and TYPE: rouge brique Habitatpresto, blanc, jaune mètre en accent ; Archivo / Archivo Black
+   LAYOUT: deux panneaux plein écran (carte | conversation) ; sur mobile la carte reste collée en haut, la conversation défile dessous */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141210);--ink:light-dark(#1b1a17,#f3efe8);--soft:light-dark(#6b655c,#a8a197);--line:light-dark(#e8e3db,#2e2a24);--bub:light-dark(#f4f1ec,#211e19);--brick:#b8321f;--brickd:light-dark(#9b2a1a,#e0634d);--yel:#f2c230}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
-h1,h2{font-family:"Archivo Black",Archivo,sans-serif;font-weight:400;margin:0;line-height:1.05;text-wrap:balance}
-.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
-.wrap{max-width:1240px;margin:0 auto}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+b{font-weight:800}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
 <style>
-.top{background:var(--brick);color:#fff;padding-bottom:clamp(22px,3vw,40px)}
-.top h1{font-size:clamp(32px,4.6vw,52px);max-width:16ch}
-.top p{margin:12px 0 0;font-size:17px;max-width:56ch;color:#fbe3dd}
-.by{display:inline-block;margin-bottom:14px;font-size:14px;font-weight:700;color:#fff;background:rgba(0,0,0,.18);padding:4px 10px;border-radius:99px}
+.app{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);height:100vh;height:100dvh}
+.stage{position:relative;background:radial-gradient(120% 90% at 50% 40%,#cf4a33 0%,#b8321f 45%,#8e2416 100%);color:#fff;display:flex;flex-direction:column;padding:18px clamp(14px,3vw,36px) 16px;overflow:hidden}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:15px;letter-spacing:.01em}
+.brand span{font-weight:500;opacity:.85}
+.slides{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:12px 0 10px}
+.slides::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:center;display:flex;align-items:center;justify-content:center;padding:4px 0;min-height:0}
+.slide canvas{width:auto;height:auto;max-width:100%;max-height:100%;border-radius:16px;box-shadow:0 24px 50px -18px rgba(40,5,0,.7),0 0 0 1px rgba(255,255,255,.08);display:block;background:#0b1d47}
+.nav{display:flex;align-items:center;justify-content:center;gap:14px}
+.nav button{width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;font:800 20px Archivo,sans-serif;cursor:pointer}
+.nav button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.dots{display:flex;gap:7px}
+.dots i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.35);transition:all .25s}
+.dots i.on{background:#fff;width:22px;border-radius:5px}
+.vname{text-align:center;font-size:14px;font-weight:700;margin-top:6px;opacity:.9;min-height:21px}
 </style>
-<header class="band top"><div class="wrap">
-  <span class="by">Un service Habitatpresto pour ses artisans</span>
-  <h1>Votre carte de vœux 2027, prête en 3 minutes</h1>
-  <p>Ajoutez le nom de votre entreprise, choisissez un visuel et un message, puis envoyez la carte à vos clients.</p>
-</div></header>
+<div class="app">
+<section class="stage" aria-label="Votre carte">
+  <div class="brand">Habitatpresto <span>· Carte de vœux 2027 offerte aux artisans</span></div>
+  <div class="slides" id="slides" tabindex="0" aria-label="Visuels, faites glisser pour changer"></div>
+  <div class="nav"><button type="button" id="prev" aria-label="Visuel précédent">‹</button><div class="dots" id="dots"></div><button type="button" id="next" aria-label="Visuel suivant">›</button></div>
+  <div class="vname" id="vname"></div>
+</section>
 
 <style>
-.tool{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(24px,3.5vw,56px);align-items:start}
-.stage{position:sticky;top:20px}
-.stage canvas{width:100%;max-width:calc((100vh - 90px)*6/7);margin:0 auto;height:auto;aspect-ratio:6/7;display:block;border-radius:14px;box-shadow:0 1px 0 rgba(0,0,0,.06),0 18px 40px -18px rgba(60,20,10,.45);background:#eee}
-.cap{font-size:14px;color:var(--soft);margin:10px 2px 0}
-.steps{display:grid;gap:30px}
-.step h2{font-size:22px;margin-bottom:12px;display:flex;align-items:center;gap:10px}
-.step h2 i{font-style:normal;font:800 15px Archivo,sans-serif;width:28px;height:28px;border-radius:50%;background:var(--yel);color:#1b1a17;display:grid;place-items:center;flex:none}
-label{display:block;font-weight:700;font-size:15px;margin:12px 0 6px}
-label small{font-weight:400;color:var(--soft)}
-input[type=text],input[type=email],textarea{width:100%;font:16px/1.4 Archivo,sans-serif;color:var(--ink);background:var(--field);border:1.5px solid var(--line);border-radius:10px;padding:11px 12px;min-height:44px}
-textarea{resize:vertical}
-input:focus-visible,textarea:focus-visible,button:focus-visible,.btn:focus-visible,.th:focus-visible{outline:3px solid var(--yel);outline-offset:2px;border-color:var(--brick)}
-.file{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.file input{position:absolute;opacity:0;width:1px;height:1px}
-.thumbs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.th{all:unset;cursor:pointer;border-radius:10px;overflow:hidden;border:3px solid transparent;display:block;position:relative}
-.th canvas{width:100%;aspect-ratio:6/7;display:block}
-.th span{display:block;font-size:13px;font-weight:700;padding:4px 2px 0;color:var(--soft)}
-.th[aria-pressed=true]{border-color:var(--brick)}
-.th[aria-pressed=true] span{color:var(--brickd)}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{font:700 15px Archivo,sans-serif;min-height:44px;padding:0 16px;border-radius:99px;border:1.5px solid var(--line);background:var(--field);color:var(--ink);cursor:pointer}
-.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
-.btn{font:700 16px Archivo,sans-serif;min-height:48px;padding:0 18px;border-radius:10px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;text-decoration:none}
+.side{display:flex;flex-direction:column;min-height:0;background:var(--bg)}
+.thread{flex:1;overflow-y:auto;padding:26px clamp(14px,3vw,36px) 10px;display:flex;flex-direction:column;gap:12px}
+.hello{font:400 clamp(26px,3vw,36px)/1.08 "Archivo Black",sans-serif;margin:0 0 4px;text-wrap:balance}
+.msg{max-width:min(92%,560px);padding:12px 15px;border-radius:18px;font-size:16px;animation:pop .28s ease-out}
+.msg p{margin:0}.msg p+p{margin-top:8px}
+.msg.bot{background:var(--bub);border-bottom-left-radius:6px;align-self:flex-start}
+.msg.me{background:var(--ink);color:var(--bg);border-bottom-right-radius:6px;align-self:flex-end}
+.msg.typing{display:flex;gap:5px;padding:16px 18px}
+.msg.typing i{width:7px;height:7px;border-radius:50%;background:var(--soft);animation:blink 1s infinite}
+.msg.typing i:nth-child(2){animation-delay:.15s}.msg.typing i:nth-child(3){animation-delay:.3s}
+@keyframes blink{0%,80%,100%{opacity:.25}40%{opacity:1}}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{font:700 14.5px Archivo,sans-serif;min-height:40px;padding:0 14px;border-radius:99px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.chip.main{background:var(--brick);border-color:var(--brick);color:#fff}
+.chip:disabled{opacity:.5;cursor:wait}
+.msgedit{width:100%;margin-top:10px;font:15.5px/1.5 Archivo,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;resize:vertical;min-height:150px}
+.flash{animation:flash .9s ease-out}
+@keyframes flash{0%{box-shadow:0 0 0 0 rgba(242,194,48,.9)}100%{box-shadow:0 0 0 14px rgba(242,194,48,0)}}
+.acts{display:grid;gap:8px;margin-top:12px}
+.btn{font:800 16px Archivo,sans-serif;min-height:50px;padding:0 18px;border-radius:12px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;display:flex;align-items:center;justify-content:center;text-decoration:none;text-align:center}
 .btn.main{background:var(--brick);border-color:var(--brick);color:#fff}
-.btn[hidden]{display:none}
-.btn:disabled{opacity:.45;cursor:not-allowed}
-.hint{font-size:14px;color:var(--soft);margin:8px 0 0}
-.count{font-size:14px;margin:6px 0 0;color:var(--soft)}
-.count b{color:var(--ink)}
-.status{min-height:24px;margin:12px 0 0;font-weight:700;color:var(--brickd)}
-.status.ok{color:light-dark(#22703a,#6fcf8a)}
-.howto{border-top:1.5px solid var(--line);padding-top:16px;font-size:15px;color:var(--soft)}
-.howto ol{margin:6px 0 0;padding-left:20px}
-@media(max-width:860px){.tool{grid-template-columns:minmax(0,1fr)}.stage{position:static}}
-@media(max-width:420px){.thumbs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.offer{display:inline-block;background:var(--yel);color:#1b1a17;font-weight:800;border-radius:8px;padding:5px 10px;margin-top:10px;font-size:15px}
+.legal{font-size:12.5px;color:var(--soft);margin-top:8px!important}.legal a{color:inherit}
+.chip:focus-visible,.btn:focus-visible,.msgedit:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 </style>
-<main class="band"><div class="wrap tool">
-  <section class="stage" aria-label="Aperçu de la carte">
-    <canvas id="card" width="1200" height="1400" role="img" aria-label="Aperçu de votre carte de vœux 2027"></canvas>
-    <p class="cap" id="capt">Format 1200 × 1400 px, idéal en pièce jointe, sur WhatsApp ou par SMS.</p>
-  </section>
-
-  <div class="steps">
-    <section class="step">
-      <h2><i>1</i>Votre entreprise</h2>
-      <label for="name">Nom affiché sur la carte</label>
-      <input type="text" id="name" maxlength="48" placeholder="Ex. Martin Rénovation" autocomplete="organization">
-      <label for="line">Métier et ville <small>(facultatif)</small></label>
-      <input type="text" id="line" maxlength="60" placeholder="Ex. Plomberie · La Rochelle">
-      <label>Logo <small>(facultatif, PNG ou JPG)</small></label>
-      <div class="file">
-        <label class="btn" for="logo" style="margin:0">Ajouter mon logo</label>
-        <input type="file" id="logo" accept="image/png,image/jpeg,image/webp">
-        <button class="btn" id="nologo" type="button" hidden>Retirer</button>
-      </div>
-    </section>
-
-    <section class="step">
-      <h2><i>2</i>Le visuel</h2>
-      <div class="thumbs" id="thumbs"></div>
-    </section>
-
-    <section class="step">
-      <h2><i>3</i>Le message</h2>
-      <div class="chips" id="tones"></div>
-      <label for="subj">Objet du mail</label>
-      <input type="text" id="subj" maxlength="120">
-      <label for="msg">Texte du mail <small>(modifiable)</small></label>
-      <textarea id="msg" rows="9"></textarea>
-    </section>
-
-    <section class="step">
-      <h2><i>4</i>L'envoi</h2>
-      <label for="to">Adresses de vos clients <small>(séparées par une virgule ou un retour à la ligne)</small></label>
-      <textarea id="to" rows="3" placeholder="client1@mail.fr, client2@mail.fr" spellcheck="false"></textarea>
-      <p class="count" id="count">Aucune adresse pour l'instant.</p>
-      <div id="replybox" hidden>
-        <label for="reply">Votre adresse email <small>(les réponses de vos clients arriveront ici)</small></label>
-        <input type="email" id="reply" maxlength="120" placeholder="contact@martin-renovation.fr" autocomplete="email">
-      </div>
-      <input type="text" id="website" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
-      <div class="row">
-        <button class="btn main" id="send" type="button" hidden>Envoyer à mes clients</button>
-        <button class="btn main" id="share" type="button" hidden>Partager la carte</button>
-        <button class="btn main" id="dl" type="button">Télécharger la carte</button>
-        <a class="btn" id="mail" href="mailto:">Ouvrir ma messagerie</a>
-        <button class="btn" id="copy" type="button">Copier le message</button>
-      </div>
-      <p class="hint" id="mailhint">Votre messagerie s'ouvre avec vos clients en copie cachée, l'objet et le message. Il ne reste qu'à joindre la carte téléchargée. Si rien ne s'ouvre, copiez le message et collez-le dans un nouveau mail.</p>
-      <p class="status" id="status" role="status"></p>
-      <p class="hint" id="privacy">Les adresses restent sur votre appareil : rien n'est transmis à Habitatpresto.</p>
-    </section>
-
-    <section class="howto">
-      <b style="color:var(--ink)">Sur téléphone</b>
-      <ol><li>Remplissez le nom, choisissez le visuel et le message.</li><li>Touchez « Partager la carte » puis Mail, WhatsApp ou SMS : la carte part en pièce jointe.</li></ol>
-    </section>
+<section class="side">
+  <div class="thread" id="thread" aria-live="polite">
+    <h1 class="hello">Votre carte de vœux, faite pour vous en 30 secondes.</h1>
   </div>
-</div></main>
+
+<style>
+.composer{display:flex;gap:8px;align-items:center;padding:12px clamp(14px,3vw,36px) max(14px,env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--bg)}
+.composer input{flex:1;font:16px Archivo,sans-serif;color:var(--ink);background:var(--bub);border:1.5px solid transparent;border-radius:99px;padding:0 18px;min-height:50px}
+.composer input:focus-visible{outline:none;border-color:var(--brick)}
+.ic{width:50px;height:50px;flex:none;border-radius:50%;border:0;cursor:pointer;display:grid;place-items:center}
+.ic svg{width:22px;height:22px}
+.ic.send{background:var(--brick);color:#fff}
+.ic.mic{background:var(--bub);color:var(--ink)}
+.ic.mic.on{background:var(--yel);color:#1b1a17;animation:blink 1.2s infinite}
+.ic[hidden]{display:none}
+.ic:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.ic:disabled{opacity:.5}
+@media(max-width:860px){
+  .app{display:block;height:auto}
+  .stage{position:sticky;top:0;z-index:3;height:46vh;height:46svh;padding:10px 12px 8px}
+  .brand{font-size:13px}.brand span{display:none}
+  .slides{margin:6px 0 6px}
+  .nav button{width:36px;height:36px}
+  .vname{display:none}
+  .side{min-height:54svh}
+  .thread{overflow:visible;padding:18px 14px 8px}
+  .hello{font-size:24px}
+  .composer{position:sticky;bottom:0;padding:10px 12px max(10px,env(safe-area-inset-bottom))}
+}
+</style>
+  <form class="composer" id="composer" autocomplete="off">
+    <button class="ic mic" type="button" id="mic" hidden aria-label="Dicter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+    <input id="say" type="text" maxlength="400" aria-label="Votre message">
+    <button class="ic send" type="submit" id="send" aria-label="Envoyer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+  </form>
+</section>
+</div>
+<input type="file" id="logo" accept="image/png,image/jpeg,image/webp" hidden>
 
 <script>
 {
-/* ---- Réglages pour la mise en ligne chez Habitatpresto ----
-   sendEndpoint : URL d'une API maison (ex. relais Brevo) qui reçoit en POST JSON
-   {company, line, emails[], subject, message, image (data:image/png;base64)} et envoie les mails.
-   Laisser vide : l'envoi passe par la messagerie de l'artisan. */
-const CONFIG={sendEndpoint:'/api/send'};
-const CODE=new URLSearchParams(location.search).get('code')||'';
-const VID=(()=>{try{let v=localStorage.getItem('hp_vid');if(!v){v=Math.random().toString(36).slice(2,12);localStorage.setItem('hp_vid',v)}return v}catch(e){return Math.random().toString(36).slice(2,12)}})();
-const MOBILE=/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent);
-function track(ev){try{fetch('/api/track',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({ev,vid:VID,company:st.name.trim(),design:D[st.design].name,tone:TONES[st.tone].n,mobile:MOBILE})}).catch(()=>{})}catch(e){}}
+/* ---- Réglages ---- */
+const CONFIG={
+  api:'/api',
+  inscription:'https://www.habitatpresto.com/pro/inscription-chantiers',
+  confidentialite:'https://www.habitatpresto.com/',                   // À REMPLACER par l'URL de la politique de confidentialité
+  offre:{texte:'6 mois payés = 2 mois offerts',fin:'2027-01-31'}       // À AJUSTER
+};
 
-const W=1200,H=1400;
-const DISP='"Archivo Black",Impact,sans-serif',BODY='Archivo,Arial,sans-serif',SCRIPT='Caveat,cursive';
+const W=1200,H=1400,SW=840,SH=980,SS=SW/W;
+const BODY='Archivo,Arial,sans-serif';
 const $=id=>document.getElementById(id);
-const st={design:0,tone:0,name:'',line:'',logo:null,dirty:false};
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const cap=s=>s?s.charAt(0).toUpperCase()+s.slice(1):'';
+const st={design:0,name:'',metier:'',ville:'',logo:null,message:'',stage:'intro',busy:false,converted:false};
+/* Identifiant de visite limité à l'onglet (sessionStorage) : rien ne suit l'artisan d'une visite à l'autre */
+const VID=(()=>{try{let v=sessionStorage.getItem('hp_vid');if(!v){v=Math.random().toString(36).slice(2,12);sessionStorage.setItem('hp_vid',v)}return v}catch(e){return Math.random().toString(36).slice(2,12)}})();
+const MOBILE=/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent);
+let unlocked=store.get('hp_unlocked')==='1';
+const lineTxt=()=>[cap(st.metier),st.ville].filter(Boolean).join(' · ');
 
-const rnd=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
-function T(c,s,x,y,px,f,col,al,w){c.font=`${w||400} ${px}px ${f}`;c.fillStyle=col;c.textAlign=al||'left';c.textBaseline='alphabetic';c.fillText(s,x,y)}
-function fit(c,s,maxW,px,f,w){c.font=`${w} ${px}px ${f}`;while(c.measureText(s).width>maxW&&px>16){px-=2;c.font=`${w} ${px}px ${f}`}return px}
+function api(path,body){return fetch(CONFIG.api+path,{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})}
+/* Statistiques anonymes tant que l'artisan n'a pas donné son email (ou n'est pas venu de l'article / NL, déjà informé) */
+function track(ev,extra){try{api('/track',{ev,vid:VID,design:PH[st.design].name,mobile:MOBILE,...(unlocked?{company:st.name,line:lineTxt()}:{}),...extra}).catch(()=>{})}catch(e){}}
+
+const qs=new URLSearchParams(location.search),acc=qs.get('acces');
+if(acc){qs.delete('acces');try{history.replaceState(null,'',location.pathname+(qs.toString()?'?'+qs:'')+location.hash)}catch(e){}
+  fetch(CONFIG.api+'/access?code='+encodeURIComponent(acc)+'&vid='+VID).then(r=>r.ok&&r.json()).then(j=>{if(j&&j.ok){unlocked=true;store.set('hp_unlocked','1')}}).catch(()=>{})}
+
+/* ---- Dessin de la carte ---- */
+function T(c,s,x,y,px,col,al,w){c.font=`${w||400} ${px}px ${BODY}`;c.fillStyle=col;c.textAlign=al||'left';c.textBaseline='alphabetic';c.fillText(s,x,y)}
+function fit(c,s,maxW,px,w){c.font=`${w} ${px}px ${BODY}`;while(c.measureText(s).width>maxW&&px>16){px-=2;c.font=`${w} ${px}px ${BODY}`}return px}
 function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
-function sign(c,o,p){
-  const nm=o.name||'Votre entreprise';
-  T(c,'De la part de',p.x,p.y-56,26,BODY,p.sub,p.al,500);
-  const px=fit(c,nm,p.maxW||620,48,BODY,800);T(c,nm,p.x,p.y,px,BODY,p.col,p.al,800);
-  if(o.line){const lp=fit(c,o.line,p.maxW||620,24,BODY,500);T(c,o.line,p.x,p.y+38,lp,BODY,p.sub,p.al,500)}
-}
-function logo(c,o,pos){
-  const im=o.logo;if(!im)return;
-  const r=Math.min(190/im.width,100/im.height),w=im.width*r,h=im.height*r,pad=14;
-  const x=W-60-w-pad*2,y=pos==='band'?W+(H-W-h-pad*2)/2:pos==='tr'?50:H-50-h-pad*2;
-  c.save();c.shadowColor='rgba(0,0,0,.25)';c.shadowBlur=18;c.fillStyle='#fff';rr(c,x,y,w+pad*2,h+pad*2,12);c.fill();c.restore();
-  c.drawImage(im,x+pad,y+pad,w,h);
-}
-
 const PH=[
 {name:'Chantier en couleurs',src:'voeux-1.jpg',bg:'#0b1d47',ink:'#ffffff',sub:'#c3cdee'},
 {name:'Bleu de travail',src:'voeux-2.jpg',bg:'#1b356f',ink:'#ffffff',sub:'#c7d3ee'},
@@ -184,100 +160,174 @@ const PH=[
 {name:'Plein de projets',src:'voeux-5.jpg',bg:'#0f1b38',ink:'#ffffff',sub:'#c3cbe3'},
 {name:'Étoile du mètre',src:'voeux-6.jpg',bg:'#4e260d',ink:'#ffffff',sub:'#e8c9a8'}
 ];
-const IMG=PH.map(p=>{const im=new Image();im.onload=()=>{render();thumbsSoon()};im.onerror=()=>say('Un visuel n\'a pas pu être chargé : rechargez la page.');im.src=p.src;return im});
-const D=PH.map((p,i)=>({name:p.name,mark:p.sub,draw(c,o){
+const IMG=PH.map(p=>{const im=new Image();im.onload=repaint;im.src=p.src;return im});
+function draw(c,i){
+  const p=PH[i],im=IMG[i],nm=st.name||'Votre entreprise',ln=lineTxt(),maxW=st.logo?780:1040;
   c.fillStyle=p.bg;c.fillRect(0,0,W,H);
-  const im=IMG[i];
-  if(im.complete&&im.naturalWidth)c.drawImage(im,0,0,W,W);
-  else T(c,'Chargement du visuel…',W/2,W/2,40,BODY,p.sub,'center',600);
-  sign(c,o,{x:70,y:W+112,al:'left',col:p.ink,sub:p.sub,maxW:o.logo?780:1040});
-  logo(c,o,'band');
-}}));
+  if(im.complete&&im.naturalWidth)c.drawImage(im,0,0,W,W);else T(c,'Chargement…',W/2,W/2,40,p.sub,'center',600);
+  T(c,'De la part de',70,W+56,26,p.sub,'left',500);
+  T(c,nm,70,W+112,fit(c,nm,maxW,48,800),p.ink,'left',800);
+  if(ln)T(c,ln,70,W+150,fit(c,ln,maxW,24,500),p.sub,'left',500);
+  if(st.logo){const L=st.logo,r=Math.min(190/L.width,100/L.height),w=L.width*r,h=L.height*r,pad=14,x=W-60-w-pad*2,y=W+(H-W-h-pad*2)/2;
+    c.save();c.shadowColor='rgba(0,0,0,.25)';c.shadowBlur=18;c.fillStyle='#fff';rr(c,x,y,w+pad*2,h+pad*2,12);c.fill();c.restore();c.drawImage(L,x+pad,y+pad,w,h)}
+  T(c,'Généré par Habitatpresto',W-24,H-14,17,p.sub,'right',600);
+}
+const slides=$('slides');
+slides.innerHTML=PH.map((p,i)=>`<div class="slide"><canvas width="${SW}" height="${SH}" role="img" aria-label="Visuel ${i+1} : ${p.name}"></canvas></div>`).join('');
+const ctxs=[...slides.querySelectorAll('canvas')].map(c=>c.getContext('2d'));
+$('dots').innerHTML=PH.map(()=>'<i></i>').join('');
+function paintAll(){ctxs.forEach((c,i)=>{c.setTransform(SS,0,0,SS,0,0);draw(c,i)})}
+let raf=0;function repaint(){cancelAnimationFrame(raf);raf=requestAnimationFrame(paintAll)}
+function updDots(){[...$('dots').children].forEach((d,i)=>d.classList.toggle('on',i===st.design));$('vname').textContent=PH[st.design].name}
+let sct;slides.addEventListener('scroll',()=>{clearTimeout(sct);sct=setTimeout(()=>{const i=Math.max(0,Math.min(PH.length-1,Math.round(slides.scrollLeft/slides.clientWidth)));if(i!==st.design){st.design=i;updDots()}},70)});
+const go=i=>{i=(i+PH.length)%PH.length;slides.scrollTo({left:i*slides.clientWidth,behavior:RM?'auto':'smooth'})};
+$('prev').onclick=()=>go(st.design-1);$('next').onclick=()=>go(st.design+1);
+slides.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){e.preventDefault();go(st.design-1)}if(e.key==='ArrowRight'){e.preventDefault();go(st.design+1)}});
+updDots();paintAll();
 
-const TONES=[
-{n:'Chaleureux',s:e=>`Meilleurs vœux 2027 de ${e}`,m:e=>`Bonjour,\n\n${e} vous souhaite une très belle année 2027 : la santé, de beaux projets et une maison où il fait bon vivre.\n\nMerci pour votre confiance en 2026. Je reste à vos côtés pour tous vos travaux à venir.\n\nÀ très bientôt,\n${e}`},
-{n:'Sobre',s:e=>`Meilleurs vœux de ${e}`,m:e=>`Bonjour,\n\n${e} vous présente ses meilleurs vœux pour 2027 et vous remercie de votre fidélité.\n\nBien cordialement,\n${e}`},
-{n:'Un projet en 2027 ?',s:e=>`Bonne année 2027 ! — ${e}`,m:e=>`Bonjour,\n\nBelle et heureuse année 2027 de la part de ${e} !\n\nUn projet en tête cette année : rénovation, entretien, dépannage ? Mon planning de janvier est ouvert, il suffit de répondre à ce mail.\n\nMeilleurs vœux,\n${e}`},
-{n:'Décalé',s:e=>`2027 : des murs droits et des devis clairs`,m:e=>`Bonjour,\n\nPour 2027, on vous souhaite des murs bien droits, des devis clairs et des chantiers qui finissent à l'heure.\n\nBonne année et merci pour votre confiance !\n\n${e}`}
-];
+/* ---- IA : Claude (démo), serveur Habitatpresto, ou modèles hors ligne ---- */
+let SAMPLE=null;try{if(window.claude&&window.claude.use)window.claude.use('sample').then(n=>{SAMPLE=n}).catch(()=>{})}catch(e){}
+const STYLES={chaleureux:'plus chaleureux et personnel',court:'beaucoup plus court, deux phrases maximum',drole:'avec une touche d\'humour bon enfant liée au métier, sans moquerie',projet:'qui invite le client à parler de ses projets de travaux pour 2027, sans être commercial'};
+function prompt(mode,input,s){
+  const task=mode==='parse'?`L'artisan se présente : «${input}». Déduis company, metier et ville, puis écris le message.`
+    :mode==='rewrite'?`Réécris le message ${STYLES[input]||input}. Garde company, metier et ville.`
+    :`L'artisan demande : «${input}». Applique sa demande à la carte (company, metier, ville) ou au message. Si la demande n'a rien à voir avec sa carte de vœux, ne change rien et dis-le gentiment dans reply.`;
+  return `Tu es l'assistant cartes de vœux d'Habitatpresto pour les artisans du bâtiment.
+Réponds uniquement avec un objet JSON valide, sans texte autour : {"company":"","metier":"","ville":"","message":"","reply":""}
+- company : nom de l'entreprise, orthographe de l'artisan.
+- metier : métier au singulier en minuscules (ex. plombier), vide si inconnu.
+- ville : ville avec majuscule, vide si inconnue.
+- message : vœux 2027 que l'artisan enverra à ses clients particuliers par WhatsApp, SMS ou mail. 35 à 70 mots, vouvoiement sauf demande contraire, chaleureux et professionnel, sans emoji ni hashtag, aucune promesse chiffrée ni prix, signé du nom de l'entreprise sur la dernière ligne.
+- reply : une phrase courte et naturelle à l'artisan sur ce que tu as fait.
+État actuel : ${JSON.stringify({company:s.company,metier:s.metier,ville:s.ville,message:s.message})}
+Tâche : ${task}`;
+}
+const TPL={
+  chaleureux:e=>`Bonjour,\n\n${e} vous souhaite une très belle année 2027 : la santé, de beaux projets et une maison où il fait bon vivre.\n\nMerci pour votre confiance en 2026. Je reste à vos côtés pour tous vos travaux à venir.\n\n${e}`,
+  court:e=>`Bonjour,\n\nMeilleurs vœux pour 2027 et merci pour votre confiance !\n\n${e}`,
+  drole:e=>`Bonjour,\n\nPour 2027, on vous souhaite des murs bien droits, des devis clairs et des chantiers qui finissent à l'heure.\n\nBonne année et merci pour votre confiance !\n\n${e}`,
+  projet:e=>`Bonjour,\n\nBelle et heureuse année 2027 de la part de ${e} !\n\nUn projet en tête cette année : rénovation, entretien, dépannage ? Mon planning de janvier est ouvert, il suffit de me répondre.\n\n${e}`
+};
+function offline(mode,input,s){
+  const o={company:s.company,metier:s.metier,ville:s.ville,message:s.message,reply:''};
+  if(mode==='parse'){
+    const t=input.trim().replace(/\s+/g,' ');let m=t.match(/^(.+?)\s*[,–-]\s*(.+?)\s+(?:à|a|sur|de|près de)\s+(.+?)\.?$/i);
+    if(m){o.company=m[1];o.metier=m[2].toLowerCase();o.ville=cap(m[3])}
+    else if((m=t.match(/^(.+?)\s*[,–-]\s*(.+)$/))){o.company=m[1];o.metier=m[2].toLowerCase()}
+    else o.company=t;
+    o.message=TPL.chaleureux(o.company);
+  }else if(mode==='rewrite'){o.message=(TPL[input]||TPL.chaleureux)(s.company||'Votre entreprise')}
+  else o.reply='Hors ligne, je ne peux pas faire ça : modifiez le texte directement dans la bulle ou utilisez les boutons.';
+  return o;
+}
+function norm(v,s){const t=(x,n)=>typeof x==='string'?x.replace(/[\u0000-\u0009\u000b-\u001f]/g,'').trim().slice(0,n):'';
+  return{company:t(v.company,48)||s.company,metier:t(v.metier,40),ville:t(v.ville,40),message:t(v.message,900)||s.message,reply:t(v.reply,240)}}
+async function ai(mode,input){
+  const s={company:st.name,metier:st.metier,ville:st.ville,message:st.message};
+  if(SAMPLE){try{const v=await SAMPLE.json(prompt(mode,input,s),{modelTier:'quick',cache:false});if(v&&typeof v==='object')return norm(v,s)}catch(e){}}
+  try{const r=await fetch(CONFIG.api+'/ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mode,input,state:s,vid:VID})});
+    if(r.ok){const v=await r.json();if(v&&!v.error)return norm(v,s)}}catch(e){}
+  return offline(mode,input,s);
+}
 
-const card=$('card'),cx=card.getContext('2d'),off=document.createElement('canvas');off.width=W;off.height=H;
-const opts=()=>({name:st.name.trim(),line:st.line.trim(),logo:st.logo});
-function paint(c,i){D[i].draw(c,opts());T(c,'Généré par Habitatpresto',W-24,H-14,17,BODY,D[i].mark,'right',600)}
-function render(){cx.clearRect(0,0,W,H);paint(cx,st.design);card.setAttribute('aria-label',`Carte « ${D[st.design].name} » pour ${st.name.trim()||'votre entreprise'}`)}
-$('thumbs').innerHTML=D.map((d,i)=>`<button class="th" type="button" data-i="${i}" aria-pressed="${i===0}"><canvas width="240" height="280"></canvas><span>${d.name}</span></button>`).join('');
-function thumbs(){const oc=off.getContext('2d');document.querySelectorAll('.th').forEach(b=>{const i=+b.dataset.i;oc.clearRect(0,0,W,H);paint(oc,i);const t=b.querySelector('canvas').getContext('2d');t.drawImage(off,0,0,240,280)})}
-let tt;const thumbsSoon=()=>{clearTimeout(tt);tt=setTimeout(thumbs,250)};
-$('thumbs').addEventListener('click',e=>{const b=e.target.closest('.th');if(!b)return;st.design=+b.dataset.i;document.querySelectorAll('.th').forEach(x=>x.setAttribute('aria-pressed',x===b));render()});
+/* ---- Conversation ---- */
+const thread=$('thread'),say=$('say'),composer=$('composer');
+function el(tag,props,...kids){const e=document.createElement(tag);Object.assign(e,props||{});kids.forEach(k=>e.append(k));return e}
+function rich(parts){const p=el('p');parts.forEach(x=>p.append(Array.isArray(x)?el(x[0],{textContent:x[1]}):x));return p}
+function add(cls,fill){const d=el('div',{className:'msg '+cls});fill(d);thread.append(d);requestAnimationFrame(()=>d.scrollIntoView({behavior:RM?'auto':'smooth',block:'nearest'}));return d}
+async function bot(parts,extra){const ty=add('bot typing',d=>d.innerHTML='<i></i><i></i><i></i>');await wait(RM?60:520);ty.remove();
+  return add('bot',d=>{parts.forEach(x=>d.append(typeof x==='string'?el('p',{textContent:x}):x));if(extra)d.append(extra)})}
+function me(t){add('me',d=>d.append(el('p',{textContent:t})))}
+function chips(list){const r=el('div',{className:'chips'});list.forEach(([label,fn,main])=>{const b=el('button',{type:'button',className:'chip'+(main?' main':''),textContent:label});b.onclick=()=>fn(b);r.append(b)});return r}
+function setComposer(mode,ph){st.stage=mode;say.type=mode==='email'?'email':'text';say.inputMode=mode==='email'?'email':'text';say.autocomplete=mode==='email'?'email':'off';say.placeholder=ph;say.value=''}
+function busy(b){st.busy=b;$('send').disabled=b;say.disabled=b;document.querySelectorAll('.chip[data-ai]').forEach(c=>c.disabled=b)}
+const msgBox=el('textarea',{className:'msgedit',rows:7});msgBox.setAttribute('aria-label','Message envoyé avec la carte');
+msgBox.addEventListener('input',()=>{st.message=msgBox.value});
+function setMsg(m){st.message=m;msgBox.value=m;msgBox.classList.remove('flash');void msgBox.offsetWidth;msgBox.classList.add('flash')}
+function apply(r){const changed=r.company!==st.name||r.metier!==st.metier||r.ville!==st.ville;st.name=r.company;st.metier=r.metier;st.ville=r.ville;if(changed)repaint();if(r.message&&r.message!==st.message)setMsg(r.message)}
 
-$('tones').innerHTML=TONES.map((t,i)=>`<button class="chip" type="button" data-i="${i}" aria-pressed="${i===0}">${t.n}</button>`).join('');
-const ename=()=>st.name.trim()||'Votre entreprise';
-function fillMsg(force){if(st.dirty&&!force)return;const t=TONES[st.tone];$('msg').value=t.m(ename());$('subj').value=t.s(ename());st.dirty=false;mail()}
-$('tones').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;
-  if(st.dirty&&!window.__ok){say('Votre texte modifié sera remplacé : cliquez de nouveau pour confirmer.');window.__ok=true;setTimeout(()=>window.__ok=false,4000);return}
-  window.__ok=false;st.tone=+b.dataset.i;document.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===b));fillMsg(true);say('')});
-$('msg').addEventListener('input',()=>{st.dirty=true;mail()});$('subj').addEventListener('input',()=>{st.dirty=true;mail()});
-
-$('name').addEventListener('input',e=>{st.name=e.target.value;render();thumbsSoon();fillMsg()});
-$('line').addEventListener('input',e=>{st.line=e.target.value;render();thumbsSoon()});
-$('logo').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{st.logo=im;$('nologo').hidden=false;render();thumbs()};im.onerror=()=>say('Ce fichier ne peut pas être lu. Essayez un PNG ou un JPG.');im.src=URL.createObjectURL(f)});
-$('nologo').addEventListener('click',()=>{st.logo=null;$('logo').value='';$('nologo').hidden=true;render();thumbs()});
-
+async function start(){
+  track('visit');
+  await bot(['Bonjour ! Je prépare votre carte de vœux 2027 et le message qui va avec.','Présentez-vous en une phrase : votre entreprise, votre métier, votre ville.'],
+    chips([['Voir un exemple',()=>{say.value='Martin Rénovation, plombier à La Rochelle';say.focus()}]]));
+  setComposer('intro','Ex. Martin Rénovation, plombier à La Rochelle');
+  if(!MOBILE)say.focus();
+}
+async function intro(text){
+  me(text);busy(true);const r=await ai('parse',text);busy(false);apply(r);
+  const where=[st.metier,st.ville&&('à '+st.ville)].filter(Boolean).join(' ');
+  await bot([rich(['C\'est noté : ',['b',st.name],where?', '+where+'.':'.']),MOBILE?'Votre carte est en haut : faites-la glisser pour changer de visuel.':'Votre carte est à gauche : faites-la glisser pour changer de visuel.'],
+    chips([['Ajouter mon logo',()=>$('logo').click()],['Corriger',fix]]));
+  const b=await bot(['Et voici le message qui accompagnera la carte. Vous pouvez le modifier directement.']);
+  b.append(msgBox);if(!msgBox.value)setMsg(st.message||TPL.chaleureux(st.name));
+  const ch=chips([['Plus chaleureux',x=>rewrite('chaleureux')],['Plus court',x=>rewrite('court')],['Plus drôle',x=>rewrite('drole')],['Parler projets',x=>rewrite('projet')],['C\'est parfait',done,true]]);
+  ch.querySelectorAll('.chip:not(.main)').forEach(c=>c.dataset.ai='1');b.append(ch);
+  setComposer('chat','Demandez un changement : « tutoyez mes clients », « ajoutez ma ville »…');
+}
+async function fix(){setComposer('intro','Ex. Martin Rénovation, plombier à La Rochelle');say.value=[st.name,st.metier].filter(Boolean).join(', ')+(st.ville?' à '+st.ville:'');await bot(['Pas de souci : corrigez votre présentation et envoyez.']);say.focus()}
+async function rewrite(style){busy(true);const r=await ai('rewrite',style);busy(false);if(r.message)setMsg(r.message)}
+async function chat(text){me(text);busy(true);const r=await ai('chat',text);busy(false);apply(r);await bot([r.reply||'C\'est fait.'])}
+async function done(){
+  if(st.stage==='email'||st.stage==='done')return;
+  if(!unlocked){setComposer('email','votre@email.fr');
+    await bot(['Dernière chose : votre email. On vous préviendra aussi des demandes de chantier près de chez vous.',
+      rich(['On vous enverra nos conseils et offres pour les pros, désinscription en un clic. ',el('a',{href:CONFIG.confidentialite,target:'_blank',rel:'noopener',textContent:'Confidentialité'})])]).then(m=>{m.lastElementChild.className='legal'});
+    say.focus();return}
+  actions();
+}
 const RE=/^[^\s@,;<>]+@[^\s@,;<>]+\.[a-z]{2,}$/i;
-function emails(){const all=$('to').value.split(/[\s,;]+/).filter(Boolean);const ok=[...new Set(all.filter(x=>RE.test(x)))];return{ok,bad:all.filter(x=>!RE.test(x))}}
-function mail(){
-  const {ok,bad}=emails();
-  $('count').innerHTML=ok.length||bad.length?`<b>${ok.length}</b> adresse${ok.length>1?'s':''} valide${ok.length>1?'s':''}`+(bad.length?` · ${bad.length} à vérifier : ${bad.slice(0,3).map(esc).join(', ')}`:''):'Aucune adresse pour l\'instant.';
-  const q=[];if(ok.length)q.push('bcc='+encodeURIComponent(ok.join(',')));q.push('subject='+encodeURIComponent($('subj').value));q.push('body='+encodeURIComponent($('msg').value));
-  $('mail').href='mailto:?'+q.join('&');
+async function email(text){
+  if(!RE.test(text)){await bot(['Cette adresse ne semble pas complète, pouvez-vous la vérifier ?']);return}
+  me(text);unlocked=true;store.set('hp_unlocked','1');
+  try{api('/lead',{email:text,vid:VID,company:st.name,line:lineTxt(),design:PH[st.design].name,mobile:MOBILE}).catch(()=>{})}catch(e){}
+  actions();
 }
-const esc=s=>s.replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-$('to').addEventListener('input',mail);
 
-function say(t,ok){const s=$('status');s.textContent=t;s.className='status'+(ok?' ok':'')}
-function ready(){if(!st.name.trim()){say('Ajoutez d\'abord le nom de votre entreprise.');$('name').focus();return false}return true}
-const blob=()=>new Promise(r=>card.toBlob(r,'image/jpeg',.92));
-const fname=()=>'carte-voeux-2027-'+(st.name.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'entreprise')+'.jpg';
-
+/* ---- Envoi ---- */
 let DL=null;try{if(window.claude&&window.claude.use)window.claude.use('downloads').then(n=>{DL=n}).catch(()=>{})}catch(e){}
-const inFrame=window.self!==window.top;
-$('dl').addEventListener('click',async()=>{
-  if(!ready())return;const b=await blob();
-  if(DL){try{await DL.save({filename:fname(),data:b});track('download');say('Carte enregistrée. Joignez-la à votre mail.',true)}catch(e){say(e&&e.code==='declined'?'Téléchargement annulé.':'Le téléchargement n\'est pas possible ici.')}return}
-  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=fname();document.body.append(a);a.click();a.remove();track('download');
-  say(inFrame?'Si rien ne se télécharge, ouvrez la page dans un nouvel onglet.':'Carte téléchargée. Joignez-la à votre mail.',!inFrame);
-});
-
-let canFiles=false;try{canFiles=!!(navigator.canShare&&navigator.canShare({files:[new File(['x'],'x.png',{type:'image/png'})]}))}catch(e){}
-$('share').hidden=!canFiles;
-$('share').addEventListener('click',async()=>{
-  if(!ready())return;const f=new File([await blob()],fname(),{type:'image/jpeg'});
-  try{await navigator.share({files:[f],title:$('subj').value,text:$('msg').value});track('share');say('Carte partagée.',true)}
-  catch(e){say(e&&e.name==='AbortError'?'Partage annulé.':'Le partage n\'est pas possible ici : téléchargez la carte.')}
-});
-
-$('mail').addEventListener('click',e=>{if(!ready()){e.preventDefault();return}track('mail_app');say('Votre messagerie devrait s\'ouvrir. Pensez à joindre la carte.')});
-$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('msg').value);track('copy');say('Message copié.',true)}catch(e){$('msg').select();say('Sélectionné : faites Ctrl+C (ou Cmd+C).')}});
-
-if(CONFIG.sendEndpoint){
-  $('send').hidden=false;$('replybox').hidden=false;
-  $('mailhint').textContent='« Envoyer à mes clients » envoie la carte à chaque adresse, un mail par client : personne ne voit les autres destinataires. Vous pouvez aussi passer par votre propre messagerie.';
-  $('privacy').textContent='Les adresses sont transmises à Habitatpresto uniquement pour cet envoi et ne sont pas conservées.';
-  const ERR={code:'Ce lien n\'est plus valide : utilisez le lien reçu dans la newsletter Habitatpresto.',rate:'Trop d\'envois en peu de temps. Réessayez dans une heure.',emails:'Ajoutez au moins une adresse client valide.',too_many:'Trop d\'adresses pour un seul envoi : découpez votre liste.',reply:'Indiquez votre adresse email pour recevoir les réponses.',company:'Ajoutez le nom de votre entreprise.',image:'La carte n\'a pas pu être jointe. Réessayez.'};
-  $('send').addEventListener('click',async()=>{
-    if(!ready())return;const {ok}=emails();if(!ok.length){say(ERR.emails);$('to').focus();return}
-    const reply=$('reply').value.trim();if(!RE.test(reply)){say(ERR.reply);$('reply').focus();return}
-    $('send').disabled=true;say(`Envoi en cours à ${ok.length} client${ok.length>1?'s':''}…`);
-    try{const r=await fetch(CONFIG.sendEndpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:CODE,vid:VID,design:D[st.design].name,tone:TONES[st.tone].n,mobile:MOBILE,website:$('website').value,company:st.name.trim(),line:st.line.trim(),replyTo:reply,emails:ok,subject:$('subj').value,message:$('msg').value,image:card.toDataURL('image/jpeg',.9)})});
-      const j=await r.json().catch(()=>({}));
-      if(!r.ok){say(j.error==='too_many'&&j.max?`Maximum ${j.max} adresses par envoi : découpez votre liste.`:(ERR[j.error]||'L\'envoi n\'a pas abouti. Réessayez ou passez par votre messagerie.'));}
-      else say(`Carte envoyée à ${j.sent} client${j.sent>1?'s':''}. Les réponses arriveront sur ${reply}.`,true)}
-    catch(e){say('L\'envoi n\'a pas abouti. Vérifiez votre connexion ou passez par votre messagerie.')}
-    $('send').disabled=false});
+let canFiles=false;try{canFiles=!!(navigator.canShare&&navigator.canShare({files:[new File(['x'],'x.jpg',{type:'image/jpeg'})]}))}catch(e){}
+const off=el('canvas',{width:W,height:H});
+const blob=()=>{draw(off.getContext('2d'),st.design);return new Promise(r=>off.toBlob(r,'image/jpeg',.92))};
+const fname=()=>'carte-voeux-2027-'+(st.name.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'entreprise')+'.jpg';
+async function actions(){
+  setComposer('done','Encore un changement ? Dites-le-moi.');
+  const box=el('div',{className:'acts'});
+  if(canFiles)box.append(el('button',{type:'button',className:'btn main',textContent:'Envoyer par WhatsApp, SMS ou mail',onclick:share}));
+  box.append(el('button',{type:'button',className:'btn'+(canFiles?'':' main'),textContent:'Télécharger la carte',onclick:dl}));
+  box.append(el('button',{type:'button',className:'btn',textContent:'Copier le message',onclick:copy}));
+  await bot([canFiles?'Votre carte est prête. Elle part avec votre message :':'Votre carte est prête. Téléchargez-la et copiez le message pour l\'envoyer :'],box);
+}
+async function share(){try{const f=new File([await blob()],fname(),{type:'image/jpeg'});await navigator.share({files:[f],text:st.message});track('share');converted()}catch(e){if(!(e&&e.name==='AbortError'))bot(['Le partage ne marche pas ici : téléchargez plutôt la carte.'])}}
+async function dl(){const b=await blob();
+  if(DL){try{await DL.save({filename:fname(),data:b});track('download');converted()}catch(e){if(!(e&&e.code==='declined'))bot(['Le téléchargement n\'est pas possible ici.'])}return}
+  const a=el('a',{href:URL.createObjectURL(b),download:fname()});document.body.append(a);a.click();a.remove();track('download');converted()}
+async function copy(){try{await navigator.clipboard.writeText(st.message);track('copy');bot(['Message copié : collez-le avec la carte.'])}catch(e){msgBox.focus();msgBox.select();bot(['Le message est sélectionné : faites Ctrl+C (ou Cmd+C).'])}}
+async function converted(){
+  if(st.converted)return;st.converted=true;
+  const u=new URL(CONFIG.inscription);[['utm_source','carte-voeux-2027'],['utm_medium','assistant'],['utm_campaign','voeux-2027']].forEach(([k,v])=>u.searchParams.set(k,v));
+  const end=new Date(CONFIG.offre.fin+'T23:59:59'),live=new Date()<=end,box=el('div');
+  if(live)box.append(el('span',{className:'offer',textContent:`Offre de Noël : ${CONFIG.offre.texte}, jusqu'au ${end.toLocaleDateString('fr-FR',{day:'numeric',month:'long'})}`}));
+  const a=el('a',{className:'btn main',href:u.toString(),target:'_blank',rel:'noopener',textContent:'Voir les chantiers près de chez moi'});a.style.marginTop='12px';a.onclick=()=>track('cta');box.append(a);
+  await bot(['Bien joué, votre carte est partie.',`Et pour 2027 : des particuliers cherchent un ${st.metier||'artisan'} ${st.ville?'près de '+st.ville:'près de chez vous'} en ce moment. Recevez leurs demandes directement sur votre téléphone.`],box);
 }
 
-fillMsg(true);render();thumbs();track('visit');
-if(document.fonts)Promise.all(['400 80px "Archivo Black"','800 40px Archivo','500 20px Archivo','600 80px Caveat'].map(f=>document.fonts.load(f))).then(()=>{render();thumbs()}).catch(()=>{});
+/* ---- Saisie, logo, micro ---- */
+composer.addEventListener('submit',e=>{e.preventDefault();const t=say.value.trim();if(!t||st.busy)return;say.value='';
+  if(st.stage==='intro')intro(t);else if(st.stage==='email')email(t);else chat(t)});
+$('logo').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const im=new Image();
+  im.onload=()=>{st.logo=im;repaint();bot(['Logo ajouté en bas de la carte.'],chips([['Retirer le logo',b=>{st.logo=null;$('logo').value='';repaint();b.disabled=true}]]))};
+  im.onerror=()=>bot(['Je n\'arrive pas à lire ce fichier. Essayez un PNG ou un JPG.']);im.src=URL.createObjectURL(f)});
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(SR&&!window.claude){const mic=$('mic');mic.hidden=false;let rec=null;
+  mic.onclick=()=>{if(rec){rec.stop();return}
+    try{rec=new SR();rec.lang='fr-FR';rec.interimResults=true;
+      rec.onresult=e=>{say.value=[...e.results].map(r=>r[0].transcript).join(' ')};
+      rec.onend=()=>{mic.classList.remove('on');rec=null;if(say.value.trim())composer.requestSubmit()};
+      rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed')mic.hidden=true};
+      rec.start();mic.classList.add('on')}catch(e){mic.hidden=true;rec=null}}}
+
+if(document.fonts)Promise.all(['800 40px Archivo','500 20px Archivo'].map(f=>document.fonts.load(f))).then(repaint).catch(()=>{});
+start();
 }
 </script>
 </body>

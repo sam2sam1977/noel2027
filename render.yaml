@@ -2,21 +2,29 @@ services:
   - type: web
     name: carte-voeux-2027
     runtime: node
-    plan: starter            # le plan free s'endort après 15 min sans visite : 30-50 s d'attente au réveil
+    plan: starter            # nécessaire pour le disque persistant
     region: frankfurt
     buildCommand: npm install
     startCommand: node server.js
     healthCheckPath: /healthz
+    disk:
+      name: data
+      mountPath: /var/data
+      sizeGB: 1
     envVars:
       - key: NODE_VERSION
         value: "20"
-      - key: BREVO_API_KEY
-        sync: false          # à saisir dans le dashboard Render
-      - key: SENDER_EMAIL
-        sync: false          # ex. cartes@habitatpresto.com (vérifié dans Brevo)
+      - key: DATA_DIR
+        value: /var/data
       - key: ACCESS_CODE
-        sync: false          # ex. voeux2027-hp : à mettre dans le lien de la NL (?code=...)
-      - key: MAX_RECIPIENTS
-        value: "200"
-      - key: MAX_SENDS_PER_HOUR
-        value: "5"
+        sync: false          # ex. hp-voeux27 : à ajouter aux liens de l'article et de la NL (?acces=...)
+      - key: ADMIN_CODE
+        sync: false          # code du tableau de bord
+      - key: SHEETS_WEBHOOK
+        sync: false          # URL du script Google (apps-script-catchmails.js)
+      - key: SHEETS_SECRET
+        sync: false          # même secret que dans le script
+      - key: ANTHROPIC_API_KEY
+        sync: false          # clé API Claude (console.anthropic.com) : sans elle, l'assistant utilise des modèles de texte
+      - key: AI_MODEL
+        value: claude-haiku-5-5

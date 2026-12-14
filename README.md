@@ -1,61 +1,38 @@
-# Carte de vœux 2027 — mise en ligne sur Render
+# Carte de vœux 2027 : l'assistant IA des artisans
 
-Une page où l'artisan crée sa carte (nom, logo, visuel, message), plus un petit serveur Node qui l'envoie à ses clients via Brevo.
-Les clients reçoivent un mail par personne, de la part de « Nom de l'entreprise » (adresse technique Habitatpresto), avec la carte en pièce jointe. S'ils répondent, la réponse arrive chez l'artisan.
+Pas de formulaire. L'artisan se présente en une phrase, à l'écrit ou à la voix (« Martin Rénovation, plombier à La Rochelle »). L'assistant remplit la carte et rédige le message. L'artisan fait glisser les visuels comme des stories, ajuste le message d'un bouton (plus court, plus drôle…) ou en le demandant (« tutoyez mes clients »). L'email est demandé comme une question de la conversation, puis il partage sa carte. Un dernier message lui présente les chantiers près de chez lui et l'offre du moment.
 
-## Contenu
+Arrivé depuis l'article ou la newsletter (`?acces=CODE`), l'email ne lui est pas redemandé.
 
-```
-public/index.html   la page (générateur + envoi)
-server.js           sert la page + POST /api/send (relais Brevo)
-package.json
-render.yaml         configuration Render (Blueprint)
-.env.example        variables à renseigner
-```
+## Fichiers (tout à la racine du repo)
 
-## 1. Côté Brevo (10 min)
+| Fichier | Rôle |
+|---|---|
+| `index.html` | l'assistant |
+| `dashboard.html` | tableau de bord (`/dashboard`) |
+| `server.js` | pages, leads, statistiques, appel à Claude |
+| `voeux-1.jpg` … `voeux-6.jpg` | les visuels |
+| `apps-script-catchmails.js` | script à coller dans le Google Sheet Catchmails |
 
-1. Créer une clé API : *SMTP & API → Clés API*.
-2. Vérifier l'expéditeur `cartes@habitatpresto.com` (ou autre) et **authentifier le domaine** habitatpresto.com (SPF + DKIM + DMARC). Sans ça, les cartes finiront en spam.
-3. Vérifier que le quota du compte couvre le volume : 1 000 artisans × ~50 clients = jusqu'à 50 000 mails.
+## Variables Render
 
-## 2. Côté Render
+| Variable | Rôle |
+|---|---|
+| `ANTHROPIC_API_KEY` | clé API Claude. Sans elle, tout marche avec des messages modèles, mais l'assistant ne comprend pas les demandes libres |
+| `AI_MODEL` | `claude-haiku-5-5` par défaut (rapide, quelques centimes pour des centaines de cartes) |
+| `ACCESS_CODE` | code des liens article / NL |
+| `ADMIN_CODE` | code du tableau de bord |
+| `SHEETS_WEBHOOK`, `SHEETS_SECRET` | envoi des leads vers Leads Pro Catchmails |
+| `DATA_DIR=/var/data` | avec un disque Render de 1 Go, pour garder les statistiques |
 
-1. Pousser ce dossier sur un repo GitHub.
-2. Render → *New → Blueprint* → choisir le repo : `render.yaml` crée le service.
-3. Renseigner les variables marquées `sync: false` :
-   - `BREVO_API_KEY` : la clé de l'étape 1
-   - `SENDER_EMAIL` : l'expéditeur vérifié
-   - `ACCESS_CODE` : un code au choix, ex. `voeux2027-hp`
-4. Optionnel : domaine perso (ex. `voeux.habitatpresto.com`) dans *Settings → Custom Domains*.
+## À compléter dans `index.html` (bloc CONFIG)
 
-## 3. Le lien à mettre dans la NL
+- l'URL de la politique de confidentialité
+- le texte et la date de fin de l'offre
 
-```
-https://voeux.habitatpresto.com/?code=voeux2027-hp
-```
+## Garde-fous
 
-Sans le bon code, la page fonctionne toujours (téléchargement, partage, messagerie), mais l'envoi direct est refusé. Ça évite que le formulaire soit utilisé pour spammer depuis votre domaine.
-
-## Garde-fous en place
-
-- 200 destinataires max par envoi, 5 envois par heure et par adresse IP (réglable)
-- Pot de miel anti-robots, adresses vérifiées et dédoublonnées
-- Un mail par destinataire : personne ne voit les autres adresses
-- **Aucune adresse n'est stockée.** Les logs Render ne gardent que le nom de l'entreprise et le nombre de destinataires (journal `carte_envoyee`)
-- Compteur d'usage : `GET /api/stats?code=VOTRE_CODE` (remis à zéro à chaque redémarrage ; l'historique complet reste dans Brevo, tag `carte-voeux-2027`)
-
-## Tester en local
-
-```
-npm install
-cp .env.example .env   # puis remplir
-node --env-file=.env server.js
-# http://localhost:10000/?code=voeux2027-hp
-```
-
-## Points à valider avant d'envoyer la NL
-
-- **RGPD** : l'artisan envoie à ses propres clients, à travers votre outil. Habitatpresto agit en sous-traitant technique. Une ligne dans les CGU pros ou une mention sous le bouton suffit en général, mais à faire valider.
-- **Délivrabilité** : tous les envois partent d'un même domaine. Si quelques artisans importent des listes douteuses, c'est la réputation d'habitatpresto.com qui en pâtit. On peut prendre un sous-domaine dédié (`cartes.habitatpresto.com`) pour isoler le risque.
-- **Image dans le corps du mail** : pour l'instant la carte est en pièce jointe. Pour l'afficher directement dans le mail, il faudrait stocker les PNG (S3 / Cloudflare R2), ce qui n'est pas fait.
+- L'IA ne voit que la phrase de l'artisan et sa carte ; ses réponses sont affichées comme du texte, jamais comme du code. 40 appels par heure et par IP, 20 s maximum par appel ; si Claude ne répond pas, la page bascule sur les messages modèles sans que l'artisan le voie.
+- Aucune adresse de client final ne passe par Habitatpresto.
+- Page en noindex. Leads : copie de secours dans `leads.jsonl`.
+- Micro : dictée du navigateur (Chrome, Safari) ; le bouton n'apparaît que si le téléphone le permet.

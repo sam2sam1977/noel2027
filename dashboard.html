@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Suivi cartes de vœux 2027</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;800&family=Archivo+Black&display=swap" rel="stylesheet">
+<style>
+/* VOICE: tableau de bord de campagne, sobre et direct
+   IDEA: le relevé de chantier : un chiffre clé, la courbe jour par jour, puis le détail par artisan
+   PICTURE: le graphique empilé par jour, grand, sous les chiffres clés
+   COLOUR and TYPE: blanc, encre, rouge brique Habitatpresto, jaune mètre ; Archivo / Archivo Black
+   LAYOUT: bandeau brique avec la phrase-résultat, rangée de chiffres, graphique, entonnoir + répartitions, tableau */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15130f);--ink:light-dark(#1b1a17,#f3efe8);--soft:light-dark(#6b655c,#a8a197);--line:light-dark(#e8e3db,#2e2a24);--card:light-dark(#faf8f5,#1d1a15);--brick:#b8321f;--c1:light-dark(#1b1a17,#f3efe8);--c2:#b8321f;--c3:#e0a91a;--c4:light-dark(#1f7a6d,#3fb3a0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Archivo Black",Archivo,sans-serif;font-weight:400;margin:0;line-height:1.08;text-wrap:balance}
+.band{padding:clamp(24px,3.5vw,52px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--brick);color:#fff}
+.top small{display:block;font-size:14px;font-weight:700;color:#fbe3dd;margin-bottom:10px}
+.top h1{font-size:clamp(28px,4vw,48px);max-width:24ch}
+.meta{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:14px;font-size:14px;color:#fbe3dd}
+.meta a,.meta button{color:#fff;font:700 14px Archivo,sans-serif;background:rgba(0,0,0,.18);border:0;border-radius:99px;padding:6px 12px;text-decoration:none;cursor:pointer;min-height:32px}
+.warn{background:#f2c230;color:#1b1a17;font-weight:700;padding:10px 14px;border-radius:10px;margin-top:16px;font-size:15px}
+</style>
+<header class="band top"><div class="wrap">
+  <small>Habitatpresto · Cartes de vœux 2027 artisans</small>
+  <h1 id="headline">Chargement du suivi…</h1>
+  <div class="meta"><span id="updated"></span><button id="refresh" type="button">Actualiser</button><a id="leadscsv" href="#">Leads (CSV)</a><a id="csv" href="#">Événements (CSV)</a></div>
+  <div class="warn" id="warn" hidden>Stockage non persistant : les chiffres repartent à zéro à chaque déploiement. Ajoutez un disque Render et la variable DATA_DIR.</div>
+  <div class="warn" id="warn2" hidden>Google Sheets non relié : les leads sont gardés sur le serveur (export CSV) mais n'arrivent pas dans Leads Pro Catchmails. Renseignez SHEETS_WEBHOOK.</div>
+</div></header>
+
+<style>
+.login{max-width:420px}
+.login label{display:block;font-weight:700;margin:0 0 6px}
+.login input{width:100%;font:16px Archivo,sans-serif;padding:11px 12px;min-height:44px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.login button{margin-top:10px;font:700 16px Archivo,sans-serif;min-height:46px;padding:0 18px;border:0;border-radius:10px;background:var(--brick);color:#fff;cursor:pointer}
+.err{color:var(--brick);font-weight:700;min-height:24px}
+</style>
+<section class="band" id="login" hidden><div class="wrap"><form class="login" id="lf">
+  <label for="code">Code d'accès au tableau de bord</label>
+  <input id="code" type="password" autocomplete="current-password">
+  <button type="submit">Ouvrir</button>
+  <p class="err" id="lerr" role="status"></p>
+</form></div></section>
+
+<main id="app" hidden>
+<style>
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.kpi b{display:block;font:400 clamp(28px,3vw,38px)/1.1 "Archivo Black",sans-serif}
+.kpi span{display:block;font-weight:700;font-size:15px;margin-top:4px}
+.kpi em{display:block;font-style:normal;font-size:13px;color:var(--soft);margin-top:2px}
+.kpi i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:1px}
+</style>
+<section class="band" style="padding-bottom:0"><div class="wrap kpis" id="kpis"></div></section>
+
+<style>
+.panel h2{font-size:22px;margin-bottom:4px}
+.panel p.sub{margin:0 0 14px;color:var(--soft);font-size:15px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin-bottom:10px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.fig{position:relative;min-height:320px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.empty{color:var(--soft);padding:40px 0;text-align:center}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:8px 10px;border-radius:8px;white-space:nowrap;transform:translate(-50%,-100%);display:none}
+</style>
+<section class="band panel"><div class="wrap">
+  <h2>Activité jour par jour</h2>
+  <p class="sub">Leads captés, cartes téléchargées ou partagées, clics vers l'inscription pro.</p>
+  <div class="legend" id="legend"></div>
+  <div class="fig" id="fig"><svg id="chart" aria-label="Actions par jour"></svg><div class="tip" id="tip"></div></div>
+</div></section>
+
+<style>
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,3vw,40px)}
+.rowbar{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 3.5em;gap:10px;align-items:center;font-size:15px;margin:8px 0}
+.rowbar .bar{height:14px;background:var(--line);border-radius:4px;overflow:hidden}
+.rowbar .bar>div{height:100%;background:var(--brick);border-radius:4px}
+.rowbar .v{text-align:right;font-weight:700}
+@media(max-width:900px){.three{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band panel" style="padding-top:0"><div class="wrap three">
+  <div><h2>Entonnoir</h2><p class="sub">Visiteurs uniques jusqu'au clic vers l'offre pro.</p><div id="funnel"></div></div>
+  <div><h2>Visuels préférés</h2><p class="sub">Actions par visuel choisi.</p><div id="designs"></div></div>
+  <div><h2>Tons de message</h2><p class="sub">Ton choisi pour les cartes créées.</p><div id="tones"></div><h2 style="font-size:18px;margin-top:22px">Appareil</h2><div id="devices"></div></div>
+</div></section>
+
+<style>
+.thead{display:flex;flex-wrap:wrap;gap:10px;align-items:end;justify-content:space-between;margin-bottom:12px}
+.thead input{font:16px Archivo,sans-serif;padding:9px 12px;min-height:44px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:min(100%,280px)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-size:13px;color:var(--soft);font-weight:700;border-bottom:1.5px solid var(--line);padding:8px 10px}
+td{border-bottom:1px solid var(--line);padding:9px 10px}
+th.r,td.r{text-align:right}
+td.co{font-weight:700}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--soft)}.stack td:empty{display:none}.stack tr{border-bottom:1px solid var(--line)}}
+</style>
+<section class="band panel" style="padding-top:0"><div class="wrap">
+  <div class="thead"><div><h2>Artisans</h2><p class="sub" id="cocount" style="margin:4px 0 0"></p></div><input id="q" type="search" placeholder="Chercher une entreprise" aria-label="Chercher une entreprise"></div>
+  <table class="stack"><thead><tr><th>Entreprise</th><th>Métier · ville</th><th class="r">Lead</th><th class="r">Téléch.</th><th class="r">Partages</th><th class="r">Clic offre</th><th>Dernière action</th></tr></thead><tbody id="rows"></tbody></table>
+  <p class="empty" id="noco" hidden>Aucun artisan pour l'instant.</p>
+</div></section>
+</main>
+
+<script>
+new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true});
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>Number(n||0).toLocaleString('fr-FR');
+const S=[{k:'lead',n:'Leads',c:'var(--c1)'},{k:'download',n:'Téléchargements',c:'var(--c2)'},{k:'share',n:'Partages',c:'var(--c3)'},{k:'cta',n:'Clics offre pro',c:'var(--c4)'}];
+let code=new URLSearchParams(location.search).get('code')||'';
+try{code=code||sessionStorage.getItem('hp_dash')||''}catch(e){}
+let data=null,timer=null;
+
+async function load(){
+  if(!code){showLogin();return}
+  try{
+    const r=await fetch('/api/stats?code='+encodeURIComponent(code),{cache:'no-store'});
+    if(r.status===403){try{sessionStorage.removeItem('hp_dash')}catch(e){}code='';showLogin('Code incorrect.');return}
+    if(!r.ok)throw 0;
+    data=await r.json();try{sessionStorage.setItem('hp_dash',code)}catch(e){}
+    $('login').hidden=true;$('app').hidden=false;$('csv').href='/api/export.csv?code='+encodeURIComponent(code);$('leadscsv').href='/api/leads.csv?code='+encodeURIComponent(code);
+    paint();
+  }catch(e){$('updated').textContent='Serveur injoignable, nouvel essai dans 1 min.'}
+}
+function showLogin(msg){$('app').hidden=true;$('login').hidden=false;$('lerr').textContent=msg||'';$('headline').textContent='Suivi des cartes de vœux 2027';$('code').focus()}
+$('lf').addEventListener('submit',e=>{e.preventDefault();code=$('code').value.trim();if(code)load()});
+$('refresh').addEventListener('click',load);
+
+function paint(){
+  const t=data.totals,td=data.today,f=data.funnel,cards=t.download+t.share;
+  $('headline').textContent=t.lead||cards?`${fmt(t.lead)} lead${t.lead>1?'s':''} capté${t.lead>1?'s':''}, ${fmt(cards)} carte${cards>1?'s':''} créée${cards>1?'s':''}, ${fmt(t.cta)} clic${t.cta>1?'s':''} vers l'offre pro`:(f.visitors?`${fmt(f.visitors)} visiteur${f.visitors>1?'s':''}, aucun lead pour l'instant`:'Aucune visite pour l\'instant');
+  $('updated').textContent='Mis à jour à '+new Date(data.generatedAt).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})+(data.first?' · depuis le '+new Date(data.first).toLocaleDateString('fr-FR'):'');
+  $('warn').hidden=data.persistent;$('warn2').hidden=data.sheets;
+  const pct=(a,b)=>b?Math.round(a/b*100)+' %':'—';
+  const K=[
+    {v:f.visitors,n:'Visiteurs uniques',s:`+${fmt(td.visit)} visites aujourd'hui`},
+    {v:t.lead,n:'Leads captés',s:`${pct(t.lead,f.visitors)} des visiteurs · +${fmt(td.lead)} aujourd'hui`,c:'var(--c1)'},
+    {v:t.access,n:'Venus de l\'article ou NL',s:'déjà captés, sans formulaire'},
+    {v:t.download,n:'Téléchargements',s:`+${fmt(td.download)} aujourd'hui`,c:'var(--c2)'},
+    {v:t.share,n:'Partages',s:`+${fmt(td.share)} aujourd'hui`,c:'var(--c3)'},
+    {v:t.ai,n:'Échanges avec l\'assistant IA',s:'présentations, réécritures, demandes'},
+    {v:t.cta,n:'Clics offre pro',s:`${pct(f.clickers,f.makers)} des créateurs de carte`,c:'var(--c4)'}];
+  $('kpis').innerHTML=K.map(k=>`<div class="kpi"><b class="num">${fmt(k.v)}</b><span>${k.c?`<i style="background:${k.c}"></i>`:''}${esc(k.n)}</span><em>${esc(k.s)}</em></div>`).join('');
+  $('legend').innerHTML=S.map(s=>`<span><i style="background:${s.c}"></i>${s.n}</span>`).join('');
+  draw();
+  const fm=Math.max(1,f.visitors);
+  $('funnel').innerHTML=[['Visiteurs',f.visitors],['Accès débloqué',f.unlocked],['Carte créée',f.makers],['Clic offre pro',f.clickers]].map(([n,v])=>bar(n,v,fm)).join('');
+  bars('designs',data.designs);bars('tones',data.tones);
+  const dv=data.devices,dm=Math.max(1,dv.mobile+dv.desktop);
+  $('devices').innerHTML=bar('Mobile',dv.mobile,dm,true)+bar('Ordinateur',dv.desktop,dm,true);
+  table();
+}
+function bar(n,v,max,pct){const w=max?Math.round(v/max*100):0;return`<div class="rowbar"><span>${esc(n)}</span><div class="bar"><div style="width:${w}%"></div></div><span class="v num">${pct?w+' %':fmt(v)}</span></div>`}
+function bars(id,obj){const e=Object.entries(obj||{}).sort((a,b)=>b[1]-a[1]);const m=Math.max(1,...e.map(x=>x[1]));$(id).innerHTML=e.length?e.map(([n,v])=>bar(n,v,m)).join(''):'<p class="empty" style="padding:10px 0;text-align:left">Pas encore de données.</p>'}
+
+const svg=$('chart'),tip=$('tip');
+function draw(){
+  if(!data)return;
+  const W=svg.clientWidth,H=svg.clientHeight,days=data.days.filter(d=>S.some(s=>d[s.k]));
+  if(!days.length){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="currentColor" opacity=".55" font-size="15">Pas encore d'action enregistrée.</text>`;return}
+  const small=W<520,L=small?30:44,R=8,T=12,B=30,iw=W-L-R,ih=H-T-B;
+  const max=Math.max(...days.map(d=>S.reduce((a,s)=>a+d[s.k],0)));
+  const raw=Math.max(1,max)/4,p=Math.pow(10,Math.floor(Math.log10(raw))),st=[1,2,5,10].map(m=>m*p).find(v=>v>=raw),nice=Math.max(4,st*4);
+  const y=v=>T+ih-v/nice*ih,bw=iw/days.length,gw=Math.max(2,Math.min(46,bw*.7));
+  let g='';
+  for(let i=0;i<=4;i++){const v=nice*i/4,yy=y(v);g+=`<line x1="${L}" x2="${W-R}" y1="${yy}" y2="${yy}" stroke="currentColor" opacity=".12"/>`;if(!small||i%2===0)g+=`<text x="${L-6}" y="${yy+4}" text-anchor="end" font-size="12" fill="currentColor" opacity=".6">${fmt(Math.round(v))}</text>`}
+  const every=Math.ceil(days.length/(small?4:9));
+  days.forEach((d,i)=>{let acc=0;const x=L+i*bw+(bw-gw)/2;
+    S.forEach(s=>{const v=d[s.k];if(!v)return;const y1=y(acc+v),h=y(acc)-y1;g+=`<rect x="${x}" y="${y1}" width="${gw}" height="${Math.max(1,h-1)}" fill="${s.c}" rx="2"/>`;acc+=v});
+    g+=`<rect x="${L+i*bw}" y="${T}" width="${bw}" height="${ih}" fill="transparent" data-i="${i}"/>`;
+    if(i%every===0)g+=`<text x="${x+gw/2}" y="${H-8}" text-anchor="middle" font-size="12" fill="currentColor" opacity=".6">${new Date(d.d+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',month:'short'})}</text>`});
+  svg.innerHTML=g;svg._days=days;
+}
+svg.addEventListener('pointermove',e=>{const i=e.target.dataset&&e.target.dataset.i;if(i===undefined){tip.style.display='none';return}const d=svg._days[+i];
+  tip.innerHTML=`<b>${new Date(d.d+'T12:00').toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'})}</b><br>`+S.map(s=>`${s.n} : ${fmt(d[s.k])}`).join('<br>');
+  const r=$('fig').getBoundingClientRect();tip.style.display='block';tip.style.left=Math.min(Math.max(e.clientX-r.left,90),r.width-90)+'px';tip.style.top=(e.clientY-r.top-10)+'px'});
+svg.addEventListener('pointerleave',()=>tip.style.display='none');
+const ro=new ResizeObserver(draw);ro.observe(svg);
+
+function table(){
+  const q=$('q').value.trim().toLowerCase(),all=data.companies,list=q?all.filter(c=>c.company.toLowerCase().includes(q)):all;
+  $('cocount').textContent=`${fmt(all.length)} entreprise${all.length>1?'s':''} ayant créé une carte ou laissé un lead`+(q?` · ${fmt(list.length)} affichée${list.length>1?'s':''}`:'');
+  $('noco').hidden=!!all.length;
+  $('rows').innerHTML=list.slice(0,300).map(c=>`<tr><td class="co">${esc(c.company)}</td><td>${esc(c.line)}</td><td class="r num">${c.lead?'oui':''}</td><td class="r num">${fmt(c.download)}</td><td class="r num">${fmt(c.share)}</td><td class="r num">${fmt(c.cta)}</td><td class="num">${new Date(c.last).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</td></tr>`).join('');
+}
+$('q').addEventListener('input',()=>data&&table());
+
+load();timer=setInterval(()=>{if(!document.hidden&&code)load()},60000);
+}
+</script>
+</body>
+</html>
